@@ -143,6 +143,10 @@ uint32_t append_to_binary_write_iterator(binary_write_iterator* bwi_p, const cha
 				get_value_from_element_from_tuple(&prefix, &dti_temp, bwi_p->tpl_d, child_relative_accessor.exact, bwi_p->tupl);
 				memmove((void*)(prefix.string_or_binary_value + old_element_count), data, bytes_written_this_iteration);
 			}
+			else // can not expand so no more inserts, fail this call
+			{
+				bytes_written_this_iteration = 0;
+			}
 
 			bwi_p->bytes_written_to_prefix += bytes_written_this_iteration;
 			bwi_p->was_inline_OR_extended_head_modified = 1;

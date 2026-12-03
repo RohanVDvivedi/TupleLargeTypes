@@ -131,12 +131,19 @@ uint32_t append_to_digit_write_iterator(digit_write_iterator* dwi_p, const uint6
 			// grab old_element_count and expand the container
 			relative_positonal_accessor_set_from_relative(&child_relative_accessor, GET_NUMERIC_DIGITS_POS_ACC(dwi_p->is_extended));
 			uint32_t old_element_count = get_element_count_for_element_from_tuple(dwi_p->tpl_d, child_relative_accessor.exact, dwi_p->tupl);
-			expand_element_count_for_element_in_tuple(dwi_p->tpl_d, child_relative_accessor.exact, dwi_p->tupl, old_element_count, digits_written_this_iteration, digits_written_this_iteration * BYTES_PER_NUMERIC_DIGIT);
+			int expanded = expand_element_count_for_element_in_tuple(dwi_p->tpl_d, child_relative_accessor.exact, dwi_p->tupl, old_element_count, digits_written_this_iteration, digits_written_this_iteration * BYTES_PER_NUMERIC_DIGIT);
 
-			// copy data into it digit by digit
-			point_to_i_th_child_position(&(child_relative_accessor.exact), old_element_count);
-			for(uint32_t i = 0; i < digits_written_this_iteration; i++, point_to_next_sibling_position(&(child_relative_accessor.exact)))
-				set_element_in_tuple(dwi_p->tpl_d, child_relative_accessor.exact, dwi_p->tupl, &((datum){.uint_value = digits[i]}), UINT32_MAX);
+			if(expanded)
+			{
+				// copy data into it digit by digit
+				point_to_i_th_child_position(&(child_relative_accessor.exact), old_element_count);
+				for(uint32_t i = 0; i < digits_written_this_iteration; i++, point_to_next_sibling_position(&(child_relative_accessor.exact)))
+					set_element_in_tuple(dwi_p->tpl_d, child_relative_accessor.exact, dwi_p->tupl, &((datum){.uint_value = digits[i]}), UINT32_MAX);
+			}
+			else
+			{
+				digits_written_this_iteration = 0;
+			}
 
 			dwi_p->digits_written_to_prefix += digits_written_this_iteration;
 			dwi_p->was_inline_OR_extended_head_modified = 1;
